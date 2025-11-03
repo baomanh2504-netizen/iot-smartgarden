@@ -1,0 +1,316 @@
+<!--plant-selection.html-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>AIOT - Lựa chọn cây trồng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="../static/styles.css"/>
+    <noscript>
+        <style>
+            .requires-javascript {
+                display: none !important;
+            }
+        </style>
+        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4" role="alert">
+            <p class="font-bold">JavaScript bị tắt</p>
+            <p>Vui lòng bật JavaScript để sử dụng đầy đủ tính năng của trang web.</p>
+        </div>
+    </noscript>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto p-4">
+         <!-- Header -->
+         <div class="flex justify-between items-center mb-4 h-20 custom-header text-white">
+            <div class="flex items-center flex-1">
+                <div class="logo-container">
+                    <img src="../static/img/logo.png" alt="Logo" id="logo">
+                </div>
+                <div class="flex-1 text-center header-content">
+                    <h1 class="text-2xl font-bold">HỆ THỐNG GIÁM SÁT CHẤT LƯỢNG ĐẤT</h1>
+                </div>
+            </div>
+            <div class="relative flex items-center">
+                <div class="mr-4">
+                    <span id="current-time" class="text-white text-xl font-bold"></span>
+                </div>
+                <div class="relative inline-block mr-4">
+                    <i class="fas fa-bell text-white text-2xl cursor-pointer" id="notification-icon"></i>
+                    <span class="notification-badge" id="notification-count">0</span>
+                    <div id="notification-content" class="absolute right-0 mt-2 w-64 bg-white rounded shadow-lg hidden z-10">
+                        <div class="p-2 notification-list"></div>
+                    </div>
+                </div>
+                <div class="relative inline-block mr-4">
+                    <img src="../static/img/logo1.jpeg" alt="Logo" class="rounded-full w-10 h-10 object-contain"/>
+                </div>
+                <a class="logout-btn text-white px-4 py-2 rounded mr-6 hover:bg-red-600 transform hover:scale-105 transition-all duration-300 hover:shadow-lg" href="#">Đăng xuất</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Sidebar -->
+            <div class="md:col-span-2 bg-white p-4 rounded shadow sidebar">
+                <ul class="sidebar-menu">
+                    <li class="flex items-center mb-2">
+                        <i class="fas fa-th-large mr-2"></i>
+                        <a class="text-gray-700 sidebar-text" href="data-sensor.html">DỮ LIỆU CẢM BIẾN</a>
+                    </li>
+                    <li class="flex items-center mb-2">
+                        <i class="fas fa-chart-line mr-2"></i>
+                        <a class="text-gray-700 sidebar-text" href="chart.html">BIỂU ĐỒ</a>
+                    </li>
+                    <li class="flex items-center mb-2">
+                        <i class="fas fa-cogs mr-2"></i>
+                        <a class="text-gray-700 sidebar-text" href="device-control.html">ĐIỀU KHIỂN THIẾT BỊ</a>
+                    </li>
+                    <li class="flex items-center mb-2">
+                        <i class="fas fa-seedling mr-2"></i>
+                        <a class="text-gray-700 sidebar-text" href="crop-prediction.html">KHUYẾN NGHỊ CÂY TRỒNG</a>
+                    </li>
+                    <li class="flex items-center mb-2 active">
+                        <i class="fas fa-leaf mr-2"></i>
+                        <a class="text-gray-700 sidebar-text" href="#">LỰA CHỌN CÂY TRỒNG</a>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-question-circle mr-2"></i>
+                        <a class="text-gray-700 sidebar-text" href="help.html">HỖ TRỢ</a>
+                    </li>
+                </ul>
+            </div>
+
+            <script>
+              document.addEventListener('DOMContentLoaded', function() {
+                const sidebar = document.querySelector('.sidebar');
+
+                sidebar.addEventListener('mouseenter', function() {
+                  sidebar.classList.remove('collapsed');
+                });
+                
+                sidebar.addEventListener('mouseleave', function() {
+                  sidebar.classList.add('collapsed');
+                });
+
+                sidebar.classList.add('collapsed');
+              });
+            </script>
+            <script
+              type="module"
+              src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+            ></script>
+            <script
+              nomodule
+              src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+            ></script>
+            <!-- Main Panel -->
+            <div class="md:col-span-7 main-content bg-white p-4 rounded shadow"id="main-content">
+                <div class="plant-selection-container requires-javascript">
+                    <div class="text-center">
+                        <div class="image-container">
+                            <img src="../static/img/plants/default-plant.jpg" 
+                                 alt="Hình ảnh cây trồng" 
+                                 class="plant-image"
+                                 loading="lazy"
+                                 decoding="async"
+                                 onerror="this.onerror=null; this.src='../static/img/plants/default-plant.jpg';">
+                            <div class="loading-spinner">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-lg font-bold mb-2">
+                                CHỌN LOẠI CÂY BẠN MUỐN TRỒNG :
+                            </label>
+                            <select class="w-64 p-2 border rounded-md bg-white" id="plant-select">
+                                <option value="">Chọn loại cây</option>
+                                <option value="rice">Lúa</option>
+                                <option value="maize">Ngô</option>
+                                <option value="chickpea">Đậu gà</option>
+                                <option value="kidneybeans">Đậu thận</option>
+                                <option value="pigeonpeas">Đậu săng</option>
+                                <option value="mothbeans">Đậu bướm</option>
+                                <option value="mungbean">Đậu xanh</option>
+                                <option value="blackgram">Đậu đen</option>
+                                <option value="lentil">Đậu lăng</option>
+                                <option value="pomegranate">Lựu</option>
+                                <option value="banana">Chuối</option>
+                                <option value="mango">Xoài</option>
+                                <option value="grapes">Nho</option>
+                                <option value="watermelon">Dưa hấu</option>
+                                <option value="muskmelon">Dưa lưới</option>
+                                <option value="apple">Táo</option>
+                                <option value="orange">Cam</option>
+                                <option value="papaya">Đu đủ</option>
+                                <option value="coconut">Dừa</option>
+                                <option value="cotton">Bông</option>
+                                <option value="jute">Đay</option>
+                                <option value="coffee">Cà phê</option>
+                            </select>
+                        </div>
+                        <button class="apply-button">
+                            ÁP DỤNG
+                        </button>
+                    </div>
+
+                    <!-- Thông số cây trồng -->
+                    <div id="plant-parameters" class="parameter-grid hidden">
+                        <div class="parameter-card">
+                            <div class="parameter-title">NHIỆT ĐỘ</div>
+                            <div class="parameter-value">
+                                <span id="temp-current">-</span>
+                                <span class="parameter-unit">°C</span>
+                            </div>
+                            <div class="parameter-ideal text-sm mt-2">
+                                Lý tưởng: <span id="temp-ideal">-</span>°C
+                            </div>
+                        </div>
+                        <div class="parameter-card">
+                            <div class="parameter-title">ĐỘ ẨM</div>
+                            <div class="parameter-value">
+                                <span id="humidity-current">-</span>
+                                <span class="parameter-unit">%</span>
+                            </div>
+                            <div class="parameter-ideal text-sm mt-2">
+                                Lý tưởng: <span id="humidity-ideal">-</span>%
+                            </div>
+                        </div>
+                        <div class="parameter-card">
+                            <div class="parameter-title">pH</div>
+                            <div class="parameter-value">
+                                <span id="ph-current">-</span>
+                            </div>
+                            <div class="parameter-ideal text-sm mt-2">
+                                Lý tưởng: <span id="ph-ideal">-</span>
+                            </div>
+                        </div>
+                        <div class="parameter-card">
+                            <div class="parameter-title">NITROGEN</div>
+                            <div class="parameter-value">
+                                <span id="n-current">-</span>
+                                <span class="parameter-unit">mg/kg</span>
+                            </div>
+                            <div class="parameter-ideal text-sm mt-2">
+                                Lý tưởng: <span id="n-ideal">-</span> mg/kg
+                            </div>
+                        </div>
+                        <div class="parameter-card">
+                            <div class="parameter-title">PHOSPHORUS</div>
+                            <div class="parameter-value">
+                                <span id="p-current">-</span>
+                                <span class="parameter-unit">mg/kg</span>
+                            </div>
+                            <div class="parameter-ideal text-sm mt-2">
+                                Lý tưởng: <span id="p-ideal">-</span> mg/kg
+                            </div>
+                        </div>
+                        <div class="parameter-card">
+                            <div class="parameter-title">POTASSIUM</div>
+                            <div class="parameter-value">
+                                <span id="k-current">-</span>
+                                <span class="parameter-unit">mg/kg</span>
+                            </div>
+                            <div class="parameter-ideal text-sm mt-2">
+                                Lý tưởng: <span id="k-ideal">-</span> mg/kg
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Đề xuất cải thiện -->
+                    <div id="recommendations" class="recommendation-box hidden">
+                        <h3 class="recommendation-title">Đề xuất cải thiện</h3>
+                        <ul class="recommendation-list" id="recommendation-list">
+                        </ul>
+                    </div>
+
+                    <div class="result-box mt-4">
+                        <p class="text-center">
+                            Bây giờ chúng tôi sẽ theo dõi và đề xuất cải thiện chất lượng đất để phù hợp với cây trồng của bạn muốn.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="md:col-span-3 bg-white p-4 rounded shadow">
+                <h2 class="section-title">THÔNG BÁO</h2>
+                <div class="notification-section">
+                    <div class="notification-frame" id="right-notification-list"></div>
+                </div>
+                
+                <h2 class="section-title">LỊCH</h2>
+                <div class="calendar-section">
+                    <iframe class="calendar-iframe" frameborder="0" scrolling="no" src="https://calendar.google.com/calendar/embed?src=your_calendar_id&ctz=Asia%2FHo_Chi_Minh" style="border: 0"></iframe>
+                </div>
+                
+                <h2 class="section-title">DỰ BÁO THỜI TIẾT</h2>
+                <div class="forecast-section">
+                    <div id="forecast-display" class="text-center text-sm"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold mb-4">Liên hệ với chúng tôi</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="text-xl font-semibold mb-2">Địa chỉ</h3>
+                    <p>01 Đ. Võ Văn Ngân, Linh Chiểu, Thủ Đức, Hồ Chí Minh</p>
+                    <h3 class="text-xl font-semibold mt-4 mb-2">Liên hệ</h3>
+                    <p><i class="fas fa-phone-alt mr-2"></i>028 3896 8641</p>
+                    <p><i class="fas fa-envelope mr-2"></i>ptchc@hcmute.edu.vn</p>
+                    <div class="flex mt-4">
+                        <a class="text-blue-600 mr-2" href="#"><i class="fab fa-facebook-square fa-2x"></i></a>
+                        <a class="text-red-600 mr-2" href="#"><i class="fab fa-youtube fa-2x"></i></a>
+                        <a class="text-black mr-2" href="#"><i class="fab fa-tiktok fa-2x"></i></a>
+                        <a class="text-blue-400 mr-2" href="#"><i class="fab fa-twitter fa-2x"></i></a>
+                        <a class="text-blue-700" href="#"><i class="fab fa-linkedin fa-2x"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <iframe allowfullscreen="" class="w-full h-64" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.4809323623435!2d106.76908467408846!3d10.850978357816103!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317527754ee4d977%3A0x5742b474cb638d8d!2zMSDEkC4gVsO1IFbEg24gTmfDom4sIExpbmggQ2hp4buDdSwgVGjhu6cgxJDhu6ljLCBI4buTIENow60gTWluaCwgVmnhu4d0IE5hbQ!5e0!3m2!1svi!2s!4v1741449822753!5m2!1svi!2s"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="no-javascript-message" style="display: none;">
+        <p class="text-center text-red-600">
+            Trình duyệt của bạn không hỗ trợ JavaScript hoặc JavaScript đã bị tắt.<br>
+            Vui lòng bật JavaScript để sử dụng tính năng này.
+        </p>
+    </div>
+
+    <!-- Bot Icon -->
+    <a href="https://discordapp.com/oauth2/authorize?client_id=1375457943885058179" target="_blank" 
+       class="fixed bottom-6 right-6 bg-white p-2 rounded-full shadow-lg hover:bg-gray-100 transition-all transform hover:scale-110">
+        <img src="../static/img/chatbot-icon.png" alt="Chatbot" class="w-12 h-12">
+    </a>
+    <!-- Scripts -->
+    <script src="../static/common.js"></script>
+    <script src="../static/plant-selection.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const sidebar = document.querySelector('.sidebar');
+          const mainContent = document.getElementById('main-content');
+      
+          sidebar.addEventListener('mouseenter', function() {
+            sidebar.classList.remove('collapsed');
+            mainContent.classList.remove('main-content-expanded');
+          });
+      
+          sidebar.addEventListener('mouseleave', function() {
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('main-content-expanded');
+          });
+      
+          // Khởi tạo sidebar ở trạng thái thu nhỏ
+          sidebar.classList.add('collapsed');
+          mainContent.classList.add('main-content-expanded');
+        });
+      </script>
+</body>
+</html>
